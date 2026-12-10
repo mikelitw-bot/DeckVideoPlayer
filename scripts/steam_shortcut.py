@@ -152,7 +152,10 @@ def save_shortcuts(path, data):
 def find_ours(shortcuts):
     for key, sc in shortcuts["shortcuts"].items():
         name = sc.get("AppName") or sc.get("appname") or ""
-        if name == APP_NAME or sc.get("FlatpakAppID") == FLATPAK_ID:
+        # A shortcut Steam made from the menu entry carries the entry's
+        # translated name, so its command line is checked too.
+        command = "%s %s" % (sc.get("Exe") or sc.get("exe") or "", sc.get("LaunchOptions") or "")
+        if name == APP_NAME or sc.get("FlatpakAppID") == FLATPAK_ID or FLATPAK_ID in command:
             return key, sc
     return None, None
 

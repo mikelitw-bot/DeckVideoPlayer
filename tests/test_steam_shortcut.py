@@ -136,5 +136,16 @@ class ShortcutFileTests(unittest.TestCase):
             self.assertEqual(f.read(), before)
 
 
+class TranslatedNameTest(unittest.TestCase):
+    def test_found_by_command_line(self):
+        sc = {"AppName": "Deck 影片播放器", "appid": -5,
+              "Exe": '"/usr/bin/flatpak" "run" "' + ss.FLATPAK_ID + '"'}
+        self.assertEqual(ss.find_ours({"shortcuts": {"3": sc}})[0], "3")
+
+    def test_other_app_not_ours(self):
+        sc = {"AppName": "Other", "Exe": '"/usr/bin/flatpak" "run" "org.other.App"'}
+        self.assertEqual(ss.find_ours({"shortcuts": {"0": sc}}), (None, None))
+
+
 if __name__ == "__main__":
     unittest.main()
