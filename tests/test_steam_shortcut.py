@@ -147,5 +147,13 @@ class TranslatedNameTest(unittest.TestCase):
         self.assertEqual(ss.find_ours({"shortcuts": {"0": sc}}), (None, None))
 
 
+class QuotedBranchTest(unittest.TestCase):
+    def test_quoted_branch_leaves_no_empty_argument(self):
+        sc = {"Exe": '"/usr/bin/flatpak"',
+              "LaunchOptions": '"run" "--branch=stable" "--arch=x86_64" "' + ss.FLATPAK_ID + '"'}
+        self.assertTrue(ss.unpin_branch(sc))
+        self.assertEqual(sc["LaunchOptions"], '"run" "--arch=x86_64" "' + ss.FLATPAK_ID + '"')
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -162,7 +162,9 @@ def find_ours(shortcuts):
 
 # "--branch=master" / "--branch master", as copied from the Flatpak menu
 # entry by "Add a Non-Steam Game" or steamos-add-to-steam.
-BRANCH_RE = re.compile(r"\s*--branch(?:=|\s+)([^\s\"']+)")
+# (A quoted argument is removed with its quotes: an empty "" left behind
+# would reach flatpak as the app id.)
+BRANCH_RE = re.compile(r"""\s*(["']?)--branch(?:=|\s+)([^\s"']+)\1""")
 CURRENT_BRANCH = "stable"   # scripts/build-flatpak.sh and CI
 
 
@@ -172,7 +174,7 @@ def pinned_branch(sc):
         value = sc.get(field)
         m = isinstance(value, str) and BRANCH_RE.search(value)
         if m:
-            return m.group(1)
+            return m.group(2)
     return None
 
 
