@@ -3325,6 +3325,7 @@ do
     eq("zh exact", I.tr("Subtitles"), "字幕")
     eq("zh pattern", I.tr("Resumed at 1:02"), "從 1:02 繼續播放")
     eq("zh sort header", I.tr("Sorted by name"), "依名稱排序")
+    eq("zh breadcrumb", I.tr("Library  ›  WebDAV"), "片庫  ›  WebDAV")
     eq("zh nested", I.tr("Subtitles: Chinese (Traditional)"), "字幕：繁體中文")
     eq("zh joined", I.tr("2 folders · 3 videos"), "2 個資料夾 · 3 部影片")
     eq("zh file name untouched", I.tr("Some.Film.2024.mkv"), "Some.Film.2024.mkv")

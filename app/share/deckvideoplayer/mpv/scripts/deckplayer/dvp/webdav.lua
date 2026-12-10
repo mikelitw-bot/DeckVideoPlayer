@@ -318,7 +318,8 @@ function M:set_watched(item, watched, cb)
 end
 
 function M:describe(path)
-    return self.items[path] and ("WebDAV · " .. self.name) or nil
+    if not self.items[path] then return nil end
+    return self.name == M.NAME and M.NAME or (M.NAME .. " · " .. self.name)
 end
 
 -- Bytes [from, to] of a video to `file` (OpenSubtitles hash). cb(ok).

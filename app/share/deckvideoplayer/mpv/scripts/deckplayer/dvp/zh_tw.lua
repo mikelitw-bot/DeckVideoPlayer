@@ -167,7 +167,7 @@ local strings = {
     ["Opening…"] = "開啟中…", ["Pause"] = "暫停", ["Hide"] = "隱藏", ["Deinterlacing"] = "去交錯",
     ["Decoder"] = "解碼器", ["Software (not supported by the GPU)"] = "軟體（GPU 不支援）", ["Source"] = "來源",
     ["Output"] = "輸出", ["Mastering"] = "母帶", ["Stream"] = "串流", ["Audio out"] = "音訊輸出",
-    ["Dropped"] = "掉幀", ["Buffered"] = "已緩衝",
+    ["Keep awake"] = "保持喚醒", ["Dropped"] = "掉幀", ["Buffered"] = "已緩衝",
 
     -- plex.lua / jellyfin.lua / dlna.lua
     ["Continue watching"] = "繼續觀看", ["Next up"] = "接下來看", ["The code expired"] = "代碼已過期",
@@ -210,6 +210,7 @@ local strings = {
 local patterns = {
     {"^Sorted by date added$", "依加入日期排序"},
     {"^Sorted by (.+)$", "依%1排序"},
+    {"^Library  ›  (.+)$", "片庫  ›  %1"},
     {"^Seek −(%d+)s / %+(%d+)s$", "倒轉 %1 秒／快轉 %2 秒"},
     {"^Downloaded: (.+)$", "下載完成：%1"},
     {"^Download failed: (.+)$", "下載失敗：%1"},
