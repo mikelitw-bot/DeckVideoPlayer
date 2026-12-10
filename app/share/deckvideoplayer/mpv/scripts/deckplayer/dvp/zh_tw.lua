@@ -208,6 +208,8 @@ local strings = {
 
 -- Checked in order, after the exact strings.
 local patterns = {
+    {"^Sorted by date added$", "依加入日期排序"},
+    {"^Sorted by (.+)$", "依%1排序"},
     {"^Seek −(%d+)s / %+(%d+)s$", "倒轉 %1 秒／快轉 %2 秒"},
     {"^Downloaded: (.+)$", "下載完成：%1"},
     {"^Download failed: (.+)$", "下載失敗：%1"},
