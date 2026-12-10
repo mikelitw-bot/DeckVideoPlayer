@@ -96,6 +96,7 @@ case "${1:-}" in
             python3 "$here/steam_shortcut.py" remove || true
         fi
         remove_installed_branches
+        rm -f "$HOME/Desktop/$APP_ID.desktop"
         say "Uninstalled. Your settings remain in $config_dir"
         exit 0
         ;;
@@ -133,6 +134,12 @@ if [ ! -f "$config_dir/config.ini" ]; then
 fi
 
 add_to_steam
+
+# An icon on the Desktop Mode desktop (opens the app there).
+if [ -d "$HOME/Desktop" ] && desktop=$(desktop_file); then
+    install -m755 "$desktop" "$HOME/Desktop/$APP_ID.desktop"
+    say "Added a desktop icon."
+fi
 
 if [ "$shortcut_broken" = 1 ]; then
     cat <<EOF

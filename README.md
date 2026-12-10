@@ -1,3 +1,9 @@
+> **非官方個人 fork**（[nicocarbone/DeckVideoPlayer](https://github.com/nicocarbone/DeckVideoPlayer)，原作功勞歸原作者）。
+> 加上：WebDAV 來源、繁體中文介面、中文字幕字型、桌面模式圖示。問題請回報到這個 fork。
+>
+> WebDAV 設定在 `~/.config/deckvideoplayer/config.ini` 的 `[webdav]`：`url`、`username`、`password`、`name`。
+> 建置：`scripts/build-flatpak.sh`；安裝：`scripts/install-steamos.sh`。
+
 # Deck Video Player
 
 **A video player for the Steam Deck and SteamOS Game Mode.** Watch your

@@ -1,7 +1,10 @@
 [Desktop Entry]
 Type=Application
 Name=Deck Video Player
+Name[zh_TW]=Deck 影片播放器
 GenericName=Video Player
+GenericName[zh_TW]=影片播放器
+Comment[zh_TW]=用手把操作的影片播放器
 Comment=Controller-friendly HDR video player for Steam Deck and SteamOS
 Exec=deckvideoplayer %F
 Icon=io.github.nicocarbone.DeckVideoPlayer
