@@ -1490,7 +1490,7 @@ function M:draw_row(a, e, x0, x1, y, sel)
     local icon_color = sel and t.text or (e.is_dir and t.accent or t.subtext)
     local inner = sel and t.accent or t.bg
     local ix = x0 + 20
-    if e.source == "plex" or e.source == "jellyfin" or e.source == "dlna" then
+    if e.source == "plex" or e.source == "jellyfin" or e.source == "dlna" or e.source == "webdav" then
         a:icon_server(ix, cy, 30, {color = icon_color, inner = inner})
     elseif e.source == "sdcard" then
         a:icon_sdcard(ix, cy, 30, {color = icon_color, inner = inner})

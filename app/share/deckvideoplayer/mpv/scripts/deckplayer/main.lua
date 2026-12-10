@@ -33,6 +33,8 @@ local Plex = require "dvp.plex"
 local Servers = require "dvp.servers"
 local Jellyfin = require "dvp.jellyfin"
 local Dlna = require "dvp.dlna"
+local Webdav = require "dvp.webdav"
+local i18n = require "dvp.i18n"
 local Online = require "dvp.online"
 local Downloads = require "dvp.downloads"
 local Looks = require "dvp.looks"
@@ -59,6 +61,7 @@ if not cfg.loaded then
     msg.warn("config file not found (" .. tostring(opts.config_file) .. "), using defaults")
 end
 ui.configure(cfg)
+i18n.configure(cfg, ui)
 
 if opts.data_dir ~= "" then util.mkdir_p(opts.data_dir) end
 
@@ -197,12 +200,13 @@ local jellyfin = Jellyfin.new(opts.data_dir, {urls = cfg.jellyfin.server})
 jellyfin.readonly = opts.jellyfin_readonly
 -- DLNA servers keep their progress here, like local files (D66).
 local dlna = Dlna.new(opts.data_dir, {resume = resume, clean_names = cfg.interface.clean_names})
+local webdav = Webdav.new(cfg, {resume = resume})
 -- Lists of online videos (D84): links played through yt-dlp, progress
 -- kept here like DLNA's.
 local online = Online.new(opts.data_dir, {resume = resume, cfg = cfg, device = display.device,
                                           config_dir = cfg.path and util.dirname(cfg.path)})
 -- Media servers behind one interface (D55).
-local servers = Servers.new({plex, jellyfin, dlna, online})
+local servers = Servers.new({plex, jellyfin, dlna, webdav, online})
 
 -- Decoding chosen in the Video menu (D62), with the video's resume entry.
 local function save_decoder(key)

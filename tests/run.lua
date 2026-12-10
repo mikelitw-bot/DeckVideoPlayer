@@ -3274,5 +3274,64 @@ do
     eq("jellyfin: a library, none", JF.episodes_ref({kind = "items", key = jid}), nil)
 end
 
+-- WebDAV source and the interface language (this fork).
+do
+    local W = require "dvp.webdav"
+    eq("webdav base64", W.base64("user:pa ss"), "dXNlcjpwYSBzcw==")
+    eq("webdav base64 pad", W.base64("ab"), "YWI=")
+    local b = W.parse_base("http://192.168.0.10:5005/video")
+    eq("webdav origin", b.origin, "http://192.168.0.10:5005")
+    eq("webdav path", b.path, "/video/")
+    eq("webdav bare host", W.parse_base("https://nas.local").path, "/")
+    eq("webdav no userinfo", W.parse_base("https://u:p@nas.local/"), nil)
+    eq("webdav scheme", W.parse_base("ftp://nas/"), nil)
+    eq("webdav encode once", W.encode_path("/a b/%E5%BD%B1/"), "/a%20b/%E5%BD%B1/")
+
+    local xml = [[<?xml version="1.0"?><D:multistatus xmlns:D="DAV:">
+<D:response><D:href>/video/</D:href><D:propstat><D:prop><D:resourcetype><D:collection/></D:resourcetype></D:prop></D:propstat></D:response>
+<D:response><D:href>http://nas:5005/video/%E5%BD%B1%E9%9B%86/</D:href><D:propstat><D:prop><D:resourcetype><D:collection /></D:resourcetype></D:prop></D:propstat></D:response>
+<D:response><D:href>/video/Film%20One.mkv</D:href><D:propstat><D:prop><D:resourcetype/><D:getcontentlength>1234</D:getcontentlength><D:getlastmodified>Tue, 15 Nov 1994 12:45:26 GMT</D:getlastmodified></D:prop></D:propstat></D:response>
+<D:response><D:href>/video/Film One.zh-TW.srt</D:href><D:propstat><D:prop><D:resourcetype/></D:prop></D:propstat></D:response>
+<D:response><D:href>/elsewhere/x.mkv</D:href><D:propstat><D:prop><D:resourcetype/></D:prop></D:propstat></D:response>
+</D:multistatus>]]
+    local items = W.parse_propfind(xml, "/video/")
+    eq("webdav children only", #items, 3)
+    eq("webdav folder name", items[1].name, "影集")
+    check("webdav folder", items[1].is_dir and items[1].path == "/video/%E5%BD%B1%E9%9B%86/", items[1].path)
+    eq("webdav file path", items[2].path, "/video/Film%20One.mkv")
+    eq("webdav file size", items[2].size, 1234)
+    check("webdav file date", items[2].mtime ~= nil)
+    eq("webdav not multistatus", W.parse_propfind("<html>no</html>", "/video/"), nil)
+
+    local cfg = config.from_text("[webdav]\nurl = http://nas:5005/video/\nusername = u\npassword = p\n")
+    local wd = W.new(cfg, {resume = Resume.new("")})
+    local entries = wd:entries_from("/video/", items)
+    eq("webdav entries", #entries, 2)
+    local film = entries[2]
+    eq("webdav play url", film.path, "http://nas:5005/video/Film%20One.mkv")
+    eq("webdav recent key", W.recent_key(film.server), "webdav://main/video/Film%20One.mkv")
+    local id, key = W.parse_recent_key("webdav://main/video/Film%20One.mkv")
+    check("webdav parse recent", id == "main" and key == "/video/Film%20One.mkv")
+    eq("webdav not mine", W.parse_recent_key("dlna://x/y"), nil)
+    eq("webdav header", wd:header_fields(), "Authorization: Basic dTpw")
+    local subs = wd:subtitles_of(film.server, items)
+    eq("webdav subtitle", subs[1] and subs[1].url, "http://nas:5005/video/Film%20One.zh-TW.srt")
+    eq("webdav subtitle lang", subs[1] and subs[1].lang, "zh-TW")
+    eq("webdav parent", W.parent_of("/video/a%20b/c.mkv"), "/video/a%20b/")
+    check("webdav off without url", not W.new(config.defaults(), {}):signed_in())
+
+    local I = require "dvp.i18n"
+    I.use("zh-tw")
+    eq("zh exact", I.tr("Subtitles"), "字幕")
+    eq("zh pattern", I.tr("Resumed at 1:02"), "從 1:02 繼續播放")
+    eq("zh nested", I.tr("Subtitles: Chinese (Traditional)"), "字幕：繁體中文")
+    eq("zh joined", I.tr("2 folders · 3 videos"), "2 個資料夾 · 3 部影片")
+    eq("zh file name untouched", I.tr("Some.Film.2024.mkv"), "Some.Film.2024.mkv")
+    check("zh cjk font run", I.ass_fonts("A 字幕 B", "Inter", 20):find("{\\fnNoto Sans CJK TC\\fs22.4}字幕{\\fnInter\\fs20}", 1, true))
+    eq("zh latin no font run", I.ass_fonts("Plain…", "Inter", 20), "Plain…")
+    I.use("en")
+    eq("en unchanged", I.tr("Subtitles"), "Subtitles")
+end
+
 print(string.format("%d checks, %d failures", count, failures))
 mp.commandv("quit", failures == 0 and "0" or "1")

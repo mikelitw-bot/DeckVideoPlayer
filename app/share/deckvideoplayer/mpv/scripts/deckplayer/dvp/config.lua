@@ -67,6 +67,12 @@ local SCHEMA = {
         check_new_videos = {default = true, type = "bool"},
         list_sort        = {default = "list", type = "enum", values = {"list", "date"}},
     },
+    webdav = {
+        url              = {default = "", type = "string"},
+        username         = {default = "", type = "string"},
+        password         = {default = "", type = "string"},
+        name             = {default = "WebDAV", type = "string"},
+    },
     plex = {
         allow_insecure_lan = {default = false, type = "bool"},
     },
@@ -79,6 +85,7 @@ local SCHEMA = {
         password         = {default = "", type = "string"},
     },
     interface = {
+        language         = {default = "zh-tw", type = "enum", values = {"zh-tw", "en"}},
         ui_scale         = {default = 1.0, type = "number"},
         clean_names      = {default = true, type = "bool"},
         sort             = {default = "name", type = "enum", values = {"name", "date"}},

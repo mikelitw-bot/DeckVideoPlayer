@@ -76,7 +76,7 @@ end
 -- metadata (more reliable than parsing a file name). A DLNA server only
 -- has a title, often a file name: parsed like one.
 function M.server_info(item)
-    if item.backend == "dlna" then
+    if item.backend == "dlna" or item.backend == "webdav" then
         local info = OpenSubtitles.parse_name(item.name or "")
         if info.title == "" then info.title = item.name or "" end
         return info

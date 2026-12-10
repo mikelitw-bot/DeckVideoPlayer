@@ -26,6 +26,10 @@ M.theme = {
     black   = "000000",
 }
 
+-- Set by dvp/i18n.lua: the interface language.
+M.tr = function(s) return s end
+M.ass_fonts = function(s) return s end
+
 function M.configure(cfg)
     M.scale = util.clamp(cfg.interface.ui_scale or 1, 0.5, 3)
     local accent = (cfg.interface.accent_color or ""):gsub("^#", "")
@@ -180,7 +184,7 @@ function Ass:text(x, y, str, o)
     if o.clip then
         tags = tags .. string.format("\\clip(%d,%d,%d,%d)", o.clip[1], o.clip[2], o.clip[3], o.clip[4])
     end
-    return self:raw(tags .. "}" .. util.ass_escape(str))
+    return self:raw(tags .. "}" .. M.ass_fonts(util.ass_escape(M.tr(str)), o.font or M.theme.font, o.size or 26))
 end
 
 ---------------------------------------------------------------------------
@@ -219,6 +223,7 @@ end
 local UTF8_CHAR = "[\1-\127\194-\244][\128-\191]*"
 
 function M.text_width(str, size, bold)
+    str = M.tr(str)
     local em = 0
     for ch in str:gmatch(UTF8_CHAR) do em = em + char_em(ch) end
     return em * EM * size * (bold and 1.04 or 1)
@@ -227,6 +232,7 @@ end
 -- Truncates with "…" so the result fits in max_w. (Half a unit of slack:
 -- widths computed as a + b - b can differ from a by a rounding error.)
 function M.fit_text(str, size, max_w, bold)
+    str = M.tr(str)
     if M.text_width(str, size, bold) <= max_w + 0.5 then return str end
     local unit = EM * size * (bold and 1.04 or 1)
     local budget = max_w / unit - 1.0         -- room for the ellipsis
